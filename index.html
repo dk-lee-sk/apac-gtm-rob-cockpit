@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>APAC Sales Enablement Operating System — Rhythm of Business Cockpit</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #F8F9FA;
+    color: #202124;
+    -webkit-font-smoothing: antialiased;
+  }
+  .font-mono-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .tab-btn.active {
+    color: #1A73E8;
+    border-bottom: 2.5px solid #1A73E8;
+    background-color: #F1F6FE;
+  }
+  .seg-btn.active {
+    background-color: #1A73E8;
+    color: #FFFFFF;
+    border-color: #1A73E8;
+  }
+  input[type="range"] {
+    accent-color: #1A73E8;
+  }
+  @media print {
+    body { background: #FFFFFF !important; font-size: 11px; }
+    .no-print { display: none !important; }
+    .module-section { display: block !important; page-break-inside: avoid; margin-bottom: 24px; }
+    .print-page-break { page-break-before: always; }
+    .shadow-sm { box-shadow: none !important; border: 1px solid #DADCE0 !important; }
+    canvas { max-height: 220px !important; }
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- Top 4-Color Accent Bar -->
+<div class="h-1 w-full flex no-print">
+  <div class="w-1/4 bg-[#4285F4]"></div>
+  <div class="w-1/4 bg-[#EA4335]"></div>
+  <div class="w-1/4 bg-[#FBBC05]"></div>
+  <div class="w-1/4 bg-[#34A853]"></div>
+</div>
+
+<!-- Sticky Executive Header -->
+<header class="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-sm">
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-[#1A73E8] text-white flex items-center justify-center font-bold text-xs tracking-wider shadow-xs">
+        RoB
+      </div>
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-gray-900">
+            APAC Sales Enablement Operating System — Rhythm of Business Cockpit
+          </h1>
+          <span class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 rounded">
+            Illustrative Data
+          </span>
+        </div>
+        <p class="text-xs text-gray-500">
+          Illustrative work sample by DK Lee &bull; Singapore APAC GTM Operations &bull; All operational metrics synthetic unless sourced
+        </p>
+      </div>
+    </div>
+
+    <!-- Global Controls: Segment Filter & Print -->
+    <div class="flex items-center gap-2.5 flex-wrap no-print">
+      <div class="flex items-center bg-gray-100 p-0.5 rounded-lg border border-gray-200 text-xs font-medium" role="group" aria-label="Commercial Segment Filter">
+        <button class="seg-btn active px-2.5 py-1 rounded-md transition" data-seg="ALL">All Segments</button>
+        <button class="seg-btn px-2.5 py-1 rounded-md text-gray-600 hover:text-gray-900 transition" data-seg="LCS">LCS</button>
+        <button class="seg-btn px-2.5 py-1 rounded-md text-gray-600 hover:text-gray-900 transition" data-seg="MM">Mid-Market</button>
+        <button class="seg-btn px-2.5 py-1 rounded-md text-gray-600 hover:text-gray-900 transition" data-seg="Agency">Agency</button>
+      </div>
+      <button onclick="window.print()" class="px-3 py-1.5 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
+        <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>
+        Print / Export QBR Packet
+      </button>
+    </div>
+  </div>
+
+  <!-- Module Navigation Tabs -->
+  <nav class="max-w-[1440px] mx-auto px-4 sm:px-6 flex overflow-x-auto border-t border-gray-100 text-xs font-semibold text-gray-600 no-print">
+    <button class="tab-btn active px-3.5 py-2.5 whitespace-nowrap transition cursor-pointer" data-tab="exec">1. Executive Summary</button>
+    <button class="tab-btn px-3.5 py-2.5 whitespace-nowrap transition cursor-pointer" data-tab="funnel">2. Enablement Impact Funnel</button>
+    <button class="tab-btn px-3.5 py-2.5 whitespace-nowrap transition cursor-pointer" data-tab="matrix">3. Market Prioritisation Matrix</button>
+    <button class="tab-btn px-3.5 py-2.5 whitespace-nowrap transition cursor-pointer" data-tab="scenario">4. Scenario Planner</button>
+    <button class="tab-btn px-3.5 py-2.5 whitespace-nowrap transition cursor-pointer" data-tab="rob">5. Rhythm of Business Calendar</button>
+    <button class="tab-btn px-3.5 py-2.5 whitespace-nowrap transition cursor-pointer" data-tab="portfolio">6. Initiative Portfolio</button>
+    <button class="tab-btn px-3.5 py-2.5 whitespace-nowrap transition cursor-pointer" data-tab="about">7. About &amp; Methodology</button>
+  </nav>
+</header>
+
+<main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-6">
+
+  <!-- ==================== MODULE 1: EXECUTIVE SUMMARY ==================== -->
+  <section id="tab-exec" class="module-section space-y-5">
+    <!-- 15-Second Executive Scan Banner -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+      <div class="bg-white border border-gray-200 border-l-4 border-l-[#34A853] rounded-lg p-3.5 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#137333]">Winning vs. Bleeding</div>
+        <p id="exec-win-bleed" class="text-xs text-gray-700 mt-1 leading-relaxed"></p>
+      </div>
+      <div class="bg-white border border-gray-200 border-l-4 border-l-[#EA4335] rounded-lg p-3.5 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#C5221F]">#1 Operational Bottleneck</div>
+        <p id="exec-bottleneck" class="text-xs text-gray-700 mt-1 leading-relaxed"></p>
+      </div>
+      <div class="bg-white border border-gray-200 border-l-4 border-l-[#1A73E8] rounded-lg p-3.5 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#1A73E8]">Leadership Decision Required</div>
+        <p id="exec-decision" class="text-xs text-gray-700 mt-1 leading-relaxed">
+          Approve reallocating 2 FTE enablement specialists from mature ANZ/SG hubs to India &amp; Indonesia to close the Q2 AI-pitch conversion gap (+$14.2M annualized run-rate upside).
+        </p>
+      </div>
+    </div>
+
+    <!-- 4 KPI Tiles -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-grid"></div>
+
+    <!-- Sub-Region Roll-Up Strip -->
+    <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-sm font-bold text-gray-900">APAC Sub-Region Operating Roll-Up (Illustrative)</h2>
+          <p class="text-xs text-gray-500">Weighted productivity, quota attainment, and AI-solution adoption across the four APAC operating clusters</p>
+        </div>
+        <span id="active-seg-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">Scope: All Segments</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="subregion-cards"></div>
+      <p class="text-[11px] text-gray-500 mt-3 italic border-t border-gray-100 pt-2">
+        So what: North Asia (JP/KR) and ANZ anchor regional revenue efficiency, whereas India and SEA hold 54% of seller headcount but trail by 16–22pp in customer AI-solution adoption.
+      </p>
+    </div>
+
+    <!-- Charts + Auto-Generated QBR Narrative -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-7 bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-col justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-gray-900">Productivity ($M/Seller) vs. Quota Attainment (%) by Market</h3>
+          <p class="text-xs text-gray-500 mb-3">Bubble/bar comparison highlighting high-volume emerging markets with enablement yield headroom</p>
+          <div class="h-64"><canvas id="execChart"></canvas></div>
+        </div>
+        <p class="text-[11px] text-gray-500 mt-2 italic border-t border-gray-100 pt-2">
+          So what: Markets above 75% AI certification (SG, JP, KR, ANZ) consistently clear 92%+ quota attainment; sub-65% markets (ID, VN, PH) lag quota by 10–14pp.
+        </p>
+      </div>
+
+      <div class="lg:col-span-5 bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-gray-900">QBR Executive Narrative (Live Verdict)</h3>
+            <span class="text-[10px] font-mono-num uppercase px-2 py-0.5 bg-gray-100 text-gray-600 rounded">Auto-Updated</span>
+          </div>
+          <ul id="qbr-narrative" class="space-y-3 text-xs text-gray-700 leading-relaxed mt-3"></ul>
+        </div>
+        <div class="mt-4 pt-3 border-t border-gray-100">
+          <div class="text-[11px] font-semibold text-gray-600 mb-1.5">Commercial Segment Headcount Mix (APAC Total)</div>
+          <div class="w-full h-3 rounded-full overflow-hidden flex bg-gray-100" id="seg-mix-bar"></div>
+          <div class="flex justify-between text-[11px] text-gray-500 mt-1.5 font-mono-num" id="seg-mix-legend"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 2: ENABLEMENT IMPACT FUNNEL ==================== -->
+  <section id="tab-funnel" class="module-section hidden print-page-break space-y-5">
+    <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-100">
+        <div>
+          <h2 class="text-base font-bold text-gray-900">Enablement-to-Revenue Conversion Funnel (Monotonic Seller Waterfall)</h2>
+          <p class="text-xs text-gray-500">Tracks conversion from eligible seller base through AI certification, active pitching, customer adoption, and scaled account spend</p>
+        </div>
+        <div class="flex items-center gap-3 flex-wrap">
+          <label class="text-xs font-semibold text-gray-700" for="funnel-market-select">Market:</label>
+          <select id="funnel-market-select" class="text-xs font-semibold bg-gray-50 border border-gray-300 rounded-lg px-3 py-1.5 text-gray-800 focus:outline-none focus:border-[#1A73E8]"></select>
+          <div class="flex items-center gap-2 text-[11px] border-l border-gray-200 pl-3">
+            <span class="inline-flex items-center gap-1 font-medium text-blue-700"><span class="w-2.5 h-2.5 rounded-full bg-[#4285F4]"></span>Leading Indicator</span>
+            <span class="inline-flex items-center gap-1 font-medium text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-[#34A853]"></span>Lagging Outcome</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leakage & Revenue-at-Risk Alert Strip -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 my-4">
+        <div class="bg-red-50/70 border border-red-200 rounded-lg p-3">
+          <div class="text-[11px] font-bold uppercase text-red-800">Primary Stage Leakage Point</div>
+          <div id="funnel-leak-stage" class="text-sm font-bold text-red-950 mt-0.5">—</div>
+          <div id="funnel-leak-detail" class="text-xs text-red-700 mt-0.5">—</div>
+        </div>
+        <div class="bg-amber-50/70 border border-amber-200 rounded-lg p-3">
+          <div class="text-[11px] font-bold uppercase text-amber-800">Quarterly Revenue at Risk (50% Gap Closure)</div>
+          <div id="funnel-rev-risk" class="text-sm font-bold text-amber-950 font-mono-num mt-0.5">—</div>
+          <div class="text-xs text-amber-800 mt-0.5">Incremental quarterly run-rate if bottleneck closes halfway to APAC top-quartile</div>
+        </div>
+        <div class="bg-blue-50/70 border border-blue-200 rounded-lg p-3">
+          <div class="text-[11px] font-bold uppercase text-blue-800">Recommended Enablement Prescription</div>
+          <div id="funnel-prescription" class="text-xs text-blue-950 font-medium mt-1 leading-relaxed">—</div>
+        </div>
+      </div>
+
+      <!-- 5-Stage Visual Stepper -->
+      <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 my-4" id="funnel-stepper"></div>
+
+      <!-- Chart -->
+      <div class="h-64 mt-4"><canvas id="funnelChart"></canvas></div>
+      <p id="funnel-so-what" class="text-[11px] text-gray-500 mt-2 italic border-t border-gray-100 pt-2"></p>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 3: MARKET PRIORITISATION MATRIX ==================== -->
+  <section id="tab-matrix" class="module-section hidden print-page-break space-y-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Bubble Chart -->
+      <div class="lg:col-span-7 bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <h2 class="text-base font-bold text-gray-900">APAC Market Prioritisation Matrix (2&times;2 Resource Allocation)</h2>
+            <span class="text-[11px] text-gray-500">Bubble size = Seller Headcount</span>
+          </div>
+          <p class="text-xs text-gray-500 mb-3">X-axis: Incremental Revenue Opportunity ($M) &bull; Y-axis: Enablement Gap Index (100 &minus; Adoption/Cert Composite)</p>
+          <div class="h-80"><canvas id="matrixChart"></canvas></div>
+        </div>
+        <p class="text-[11px] text-gray-500 mt-2 italic border-t border-gray-100 pt-2">
+          So what: India and Indonesia sit squarely in the top-right INVEST quadrant (high revenue headroom + wide enablement gap), requiring dedicated field coaching pods rather than generic LMS modules.
+        </p>
+      </div>
+
+      <!-- Live Weight Sliders + Ranked Table -->
+      <div class="lg:col-span-5 bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-col justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-gray-900 mb-2">Interactive Prioritisation Weights</h3>
+          <div class="grid grid-cols-3 gap-2.5 bg-gray-50 p-3 rounded-lg border border-gray-200 mb-3 text-xs">
+            <div>
+              <div class="flex justify-between font-semibold text-gray-700"><span>Opportunity</span><span id="w-opp-val" class="font-mono-num text-[#1A73E8]">45%</span></div>
+              <input type="range" id="w-opp" min="10" max="80" value="45" class="w-full mt-1" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold text-gray-700"><span>Enablement Gap</span><span id="w-gap-val" class="font-mono-num text-[#1A73E8]">35%</span></div>
+              <input type="range" id="w-gap" min="10" max="80" value="35" class="w-full mt-1" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold text-gray-700"><span>Strategic Growth</span><span id="w-str-val" class="font-mono-num text-[#1A73E8]">20%</span></div>
+              <input type="range" id="w-str" min="0" max="60" value="20" class="w-full mt-1" />
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-gray-200 text-[11px] uppercase text-gray-500">
+                  <th class="py-1.5">Rank / Market</th>
+                  <th class="py-1.5">Quadrant</th>
+                  <th class="py-1.5 text-right">Headcount</th>
+                  <th class="py-1.5 text-right">Score</th>
+                </tr>
+              </thead>
+              <tbody id="matrix-table-body" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="text-[11px] text-gray-500 mt-2 italic border-t border-gray-100 pt-2">
+          So what: Adjusting weights dynamically re-ranks regional field-enablement headcount deployment for H2 territory planning.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 4: SCENARIO PLANNER ==================== -->
+  <section id="tab-scenario" class="module-section hidden print-page-break space-y-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Controls & Guardrails -->
+      <div class="lg:col-span-5 bg-white border border-gray-200 rounded-xl p-4 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-gray-900">Capacity &amp; Productivity Scenario Planner</h2>
+          <p class="text-xs text-gray-500">Model 12-month revenue and effective seller capacity impact across enablement and hiring levers</p>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div class="bg-gray-50 p-3 rounded-lg border border-gray-200">
+            <div class="flex justify-between font-semibold text-gray-800">
+              <span>New-Hire Ramp Compression</span>
+              <span id="sc-ramp-val" class="font-mono-num text-[#1A73E8]">-1.0 months</span>
+            </div>
+            <input type="range" id="sc-ramp" min="0" max="2.5" step="0.25" value="1.0" class="w-full mt-1.5" />
+            <div class="flex justify-between text-[10px] text-gray-400 mt-0.5"><span>0 mo (Baseline)</span><span>-2.5 mo (Accelerated Bootcamp)</span></div>
+          </div>
+
+          <div class="bg-gray-50 p-3 rounded-lg border border-gray-200">
+            <div class="flex justify-between font-semibold text-gray-800">
+              <span>AI Certification Uplift</span>
+              <span id="sc-cert-val" class="font-mono-num text-[#1A73E8]">+12 pp</span>
+            </div>
+            <input type="range" id="sc-cert" min="0" max="25" step="1" value="12" class="w-full mt-1.5" />
+            <div class="flex justify-between text-[10px] text-gray-400 mt-0.5"><span>0 pp</span><span>+25 pp (Diminishing returns &gt;90%)</span></div>
+          </div>
+
+          <div class="bg-gray-50 p-3 rounded-lg border border-gray-200">
+            <div class="flex justify-between font-semibold text-gray-800">
+              <span>Annualized Seller Attrition Rate</span>
+              <span id="sc-attr-val" class="font-mono-num text-[#1A73E8]">14%</span>
+            </div>
+            <input type="range" id="sc-attr" min="6" max="24" step="1" value="14" class="w-full mt-1.5" />
+            <div class="flex justify-between text-[10px] text-gray-400 mt-0.5"><span>6% (Low)</span><span>14% Baseline</span><span>24% (High Churn)</span></div>
+          </div>
+
+          <div class="bg-gray-50 p-3 rounded-lg border border-gray-200">
+            <div class="flex justify-between font-semibold text-gray-800">
+              <span>Incremental New-Hire Additions (APAC)</span>
+              <span id="sc-hire-val" class="font-mono-num text-[#1A73E8]">+80 sellers</span>
+            </div>
+            <input type="range" id="sc-hire" min="0" max="250" step="10" value="80" class="w-full mt-1.5" />
+            <div class="flex justify-between text-[10px] text-gray-400 mt-0.5"><span>0</span><span>+250 (Guardrail triggers &gt;15% wave)</span></div>
+          </div>
+        </div>
+
+        <!-- Span-of-Control Guardrail Alert -->
+        <div id="sc-guardrail-box" class="p-3 rounded-lg border text-xs"></div>
+
+        <!-- Formula Panel -->
+        <div class="bg-slate-900 text-slate-100 rounded-lg p-3.5 text-[11px] font-mono-num space-y-1.5">
+          <div class="text-slate-400 uppercase tracking-wider text-[10px] font-sans font-bold">How This Is Calculated</div>
+          <div>Effective_FTE = (Base_HC &times; (1 &minus; Attr/2) + Gross_Hires) &times; (1 &minus; (Eff_Ramp / 24))</div>
+          <div>Yield_Mult = 1 + (Effective_Cert_Uplift_pp &times; 0.0045) &nbsp;[0.5x weight above 90% cert]</div>
+          <div>Projected_Rev = Effective_FTE &times; Baseline_Rev_Per_FTE &times; Yield_Mult</div>
+        </div>
+      </div>
+
+      <!-- Outputs, Bridge Chart & Sensitivity Table -->
+      <div class="lg:col-span-7 bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-col justify-between space-y-4">
+        <div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+            <div class="border border-gray-200 rounded-lg p-3 bg-gray-50/60">
+              <div class="text-[11px] font-semibold text-gray-500">Productivity-Weighted Capacity</div>
+              <div id="sc-out-fte" class="text-xl font-bold text-gray-900 font-mono-num mt-0.5">—</div>
+              <div id="sc-out-fte-delta" class="text-xs font-semibold text-emerald-700 mt-0.5">—</div>
+            </div>
+            <div class="border border-gray-200 rounded-lg p-3 bg-blue-50/50">
+              <div class="text-[11px] font-semibold text-blue-800">Incremental Annual Revenue</div>
+              <div id="sc-out-rev" class="text-xl font-bold text-[#1A73E8] font-mono-num mt-0.5">—</div>
+              <div id="sc-out-rev-pct" class="text-xs font-semibold text-blue-700 mt-0.5">—</div>
+            </div>
+            <div class="border border-gray-200 rounded-lg p-3 bg-gray-50/60">
+              <div class="text-[11px] font-semibold text-gray-500">Enablement Investment Payback</div>
+              <div id="sc-out-payback" class="text-xl font-bold text-gray-900 font-mono-num mt-0.5">—</div>
+              <div class="text-[11px] text-gray-500 mt-0.5">Assumes $180K/loaded FTE &amp; $2.4M enablement opex</div>
+            </div>
+          </div>
+
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">12-Month Revenue Bridge ($M, Illustrative)</h3>
+          <div class="h-52"><canvas id="scenarioChart"></canvas></div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">Single-Lever Sensitivity Ranking (Isolated Impact)</h3>
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-gray-200 text-[11px] text-gray-500 uppercase">
+                <th class="py-1.5">Operational Lever</th>
+                <th class="py-1.5">Standardized Shock</th>
+                <th class="py-1.5 text-right">Incremental Rev</th>
+                <th class="py-1.5 text-right">Capital Efficiency</th>
+              </tr>
+            </thead>
+            <tbody id="sensitivity-body" class="divide-y divide-gray-100"></tbody>
+          </table>
+          <p class="text-[11px] text-gray-500 mt-2 italic border-t border-gray-100 pt-2">
+            So what: Lifting AI certification by +10pp across existing sellers generates immediate in-quarter revenue without triggering hiring lead-time drag or manager span-of-control dilution.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 5: RHYTHM OF BUSINESS CALENDAR ==================== -->
+  <section id="tab-rob" class="module-section hidden print-page-break space-y-5">
+    <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-gray-900">APAC Sales Enablement Rhythm of Business (12-Month Operating Cadence)</h2>
+          <p class="text-xs text-gray-500">Click any operating ritual below to inspect its one-page charter, T-48h data SLAs, decision rights, and escalation triggers</p>
+        </div>
+        <div class="flex items-center gap-3 text-[11px]">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#1A73E8]"></span>Weekly / Monthly</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#34A853]"></span>Quarterly</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#FBBC05]"></span>Semi-Annual / Annual</span>
+        </div>
+      </div>
+
+      <!-- 12-Month Matrix -->
+      <div class="overflow-x-auto border border-gray-200 rounded-lg">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold text-gray-600">
+              <th class="p-2.5 min-w-[220px]">Operating Ritual</th>
+              <th class="p-2 text-center">Jan</th><th class="p-2 text-center">Feb</th><th class="p-2 text-center">Mar</th>
+              <th class="p-2 text-center">Apr</th><th class="p-2 text-center">May</th><th class="p-2 text-center">Jun</th>
+              <th class="p-2 text-center">Jul</th><th class="p-2 text-center">Aug</th><th class="p-2 text-center">Sep</th>
+              <th class="p-2 text-center">Oct</th><th class="p-2 text-center">Nov</th><th class="p-2 text-center">Dec</th>
+            </tr>
+          </thead>
+          <tbody id="rob-calendar-body" class="divide-y divide-gray-100"></tbody>
+        </table>
+      </div>
+
+      <!-- Expandable One-Page Ritual Template -->
+      <div id="rob-charter-panel" class="mt-4 bg-gray-50 border border-gray-200 rounded-xl p-4"></div>
+      <p class="text-[11px] text-gray-500 mt-3 italic border-t border-gray-100 pt-2">
+        So what: Enforcing T-48h CRM/LMS data freezes before every QBR and Enablement Council shifts leadership meetings from metric reconciliation to resource reallocation decisions.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 6: INITIATIVE PORTFOLIO ==================== -->
+  <section id="tab-portfolio" class="module-section hidden print-page-break space-y-5">
+    <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-gray-900">APAC Enablement Strategic Initiative Portfolio</h2>
+          <p class="text-xs text-gray-500">Tracked in Monthly Enablement Council; role-based accountability with explicit cross-functional dependencies</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap no-print">
+          <select id="port-rag-filter" class="text-xs font-semibold bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1.5">
+            <option value="ALL">All RAG Statuses</option>
+            <option value="Red">Red (Escalation)</option>
+            <option value="Amber">Amber (Watch)</option>
+            <option value="Green">Green (On Track)</option>
+          </select>
+          <select id="port-sort" class="text-xs font-semibold bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1.5">
+            <option value="impact">Sort by: Impact Score (High &rarr; Low)</option>
+            <option value="rag">Sort by: RAG Severity (Red First)</option>
+            <option value="effort">Sort by: Effort (Low &rarr; High)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-gray-200 bg-gray-50 text-[11px] uppercase text-gray-600">
+              <th class="p-2.5">Initiative</th>
+              <th class="p-2.5">Market Scope</th>
+              <th class="p-2.5">Functional Owner</th>
+              <th class="p-2.5">Status</th>
+              <th class="p-2.5">Impact (1-10)</th>
+              <th class="p-2.5">Effort</th>
+              <th class="p-2.5">Key Dependency</th>
+              <th class="p-2.5">Next Milestone</th>
+            </tr>
+          </thead>
+          <tbody id="portfolio-body" class="divide-y divide-gray-100"></tbody>
+        </table>
+      </div>
+      <p class="text-[11px] text-gray-500 mt-3 italic border-t border-gray-100 pt-2">
+        So what: Two Red/Amber initiatives (Agency AI Certification Sprint and Cross-Functional Product Launch Readiness) account for 65% of Q3 adoption risk and require immediate GTM Ops intervention.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 7: ABOUT THIS WORK SAMPLE ==================== -->
+  <section id="tab-about" class="module-section hidden print-page-break space-y-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-7 bg-white border border-gray-200 rounded-xl p-5 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-gray-900">Why I Built This &amp; First 90-Day Operating Plan</h2>
+          <p class="text-xs text-gray-600 mt-1 leading-relaxed">
+            Sales enablement fails when measured by activity (courses completed, hours logged) rather than commercial conversion (ramp compression, pitch velocity, and product adoption). I built this cockpit to demonstrate how I structure a regional Rhythm of Business that links field enablement directly to quota attainment and revenue forecasting.
+          </p>
+        </div>
+
+        <!-- 3-Phase 90-Day Roadmap -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="border border-gray-200 rounded-lg p-3 bg-blue-50/40">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#1A73E8]">Days 1–30 &bull; Listen</div>
+            <div class="text-xs font-bold text-gray-900 mt-0.5">Field &amp; Stakeholder Audit</div>
+            <ul class="text-[11px] text-gray-600 mt-1.5 space-y-1 list-disc pl-4">
+              <li>Shadow 15+ LCS, Mid-Market, and Agency deal reviews across SG, JP, KR, IN, and SEA.</li>
+              <li>Audit LMS completion vs. CRM opportunity stage progression.</li>
+              <li>Map country-level friction with Regional Sales Directors.</li>
+            </ul>
+          </div>
+          <div class="border border-gray-200 rounded-lg p-3 bg-amber-50/40">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Days 31–60 &bull; Baseline</div>
+            <div class="text-xs font-bold text-gray-900 mt-0.5">Single Source of Truth</div>
+            <ul class="text-[11px] text-gray-600 mt-1.5 space-y-1 list-disc pl-4">
+              <li>Launch unified APAC Enablement KPI dictionary &amp; automated data pipeline.</li>
+              <li>Establish market-specific ramp benchmarks and stage leakage alerts.</li>
+              <li>Define T-48h pre-read SLAs for Monthly Enablement Council.</li>
+            </ul>
+          </div>
+          <div class="border border-gray-200 rounded-lg p-3 bg-emerald-50/40">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#137333]">Days 61–90 &bull; Operate</div>
+            <div class="text-xs font-bold text-gray-900 mt-0.5">Cadence &amp; Reallocation</div>
+            <ul class="text-[11px] text-gray-600 mt-1.5 space-y-1 list-disc pl-4">
+              <li>Run first full-cycle APAC QBR enablement readout with country leaders.</li>
+              <li>Reallocate field enablement capacity to top-quadrant INVEST markets.</li>
+              <li>Institutionalize post-launch adoption tracking at T+30/60/90 days.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Relevant Operator Background -->
+        <div class="border-t border-gray-100 pt-3">
+          <div class="text-xs font-bold text-gray-900 mb-2">Relevant Experience &mdash; DK Lee (Singapore)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="p-2.5 rounded-lg bg-gray-50 border border-gray-200">
+              <div class="font-bold text-gray-900">World Economic Forum</div>
+              <p class="text-[11px] text-gray-600 mt-0.5">BI &amp; Performance Lead: Built Databricks intelligence platform (300+ users), partner scoring model behind CHF 10M+ targets, and weekly CBO reviews (~600 accounts, 91% retention).</p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-gray-50 border border-gray-200">
+              <div class="font-bold text-gray-900">Accenture Strategy</div>
+              <p class="text-[11px] text-gray-600 mt-0.5">Senior Strategy Consultant: Led global GTM PMO across 70+ markets (incl. Korea, Japan &amp; APAC) directing 30+ country programme managers and 3 regional leads.</p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-gray-50 border border-gray-200">
+              <div class="font-bold text-gray-900">INSEAD MBA (Singapore)</div>
+              <p class="text-[11px] text-gray-600 mt-0.5">Singapore campus graduate; 9+ years across GTM strategy, sales analytics, executive RoB governance, and multi-market operational rollouts.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sources & Assumptions Table -->
+      <div class="lg:col-span-5 bg-white border border-gray-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-gray-900 mb-1">Sources &amp; Modeling Assumptions</h3>
+          <p class="text-xs text-gray-500 mb-3">Strict separation between illustrative synthetic operating figures and external market context</p>
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-gray-200 text-[11px] uppercase text-gray-500">
+                <th class="py-1.5">Parameter / Metric</th>
+                <th class="py-1.5">Classification</th>
+                <th class="py-1.5">Source / Assumption Basis</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100 text-[11px]">
+              <tr>
+                <td class="py-2 font-semibold text-gray-800">Seller Headcount &amp; Segment Split (1,420 FTE)</td>
+                <td class="py-2"><span class="px-1.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded">Synthetic</span></td>
+                <td class="py-2 text-gray-600">Illustrative APAC regional org model across 10 hubs (2026 baseline).</td>
+              </tr>
+              <tr>
+                <td class="py-2 font-semibold text-gray-800">Ramp Time, Quota Attainment &amp; Cert Rates</td>
+                <td class="py-2"><span class="px-1.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded">Synthetic</span></td>
+                <td class="py-2 text-gray-600">Calibrated to typical enterprise digital media maturity curves across mature vs. emerging APAC markets.</td>
+              </tr>
+              <tr>
+                <td class="py-2 font-semibold text-gray-800">APAC Digital Ad Market Sizing Context</td>
+                <td class="py-2"><span class="px-1.5 py-0.5 bg-blue-50 text-blue-800 border border-blue-200 rounded">Public Benchmark</span></td>
+                <td class="py-2 text-gray-600">MAGNA Global Ad Forecasts &amp; eMarketer APAC Digital Ad Spending (2025/2026) used solely to order-rank relative country opportunity tiers.</td>
+              </tr>
+              <tr>
+                <td class="py-2 font-semibold text-gray-800">Ramp Capacity Curve &amp; Cert Elasticity</td>
+                <td class="py-2"><span class="px-1.5 py-0.5 bg-gray-100 text-gray-700 border border-gray-200 rounded">Model Rule</span></td>
+                <td class="py-2 text-gray-600">50% average productivity during ramp; +4.5% yield per +10pp certification (halved above 90%); +0.4 mo ramp drag when new hires &gt;15% of base.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-[11px] text-gray-500 mt-3 italic border-t border-gray-100 pt-2">
+          So what: Every synthetic placeholder is isolated in the top ENABLEMENT_DATA object so live CRM/LMS exports can replace it without modifying UI logic.
+        </p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ============================================================================
+// EDITABLE DATA MODEL (SYNTHETIC / ILLUSTRATIVE — REPLACE WITH LIVE CRM/LMS)
+// ============================================================================
+const ENABLEMENT_DATA = [
+  {
+    market: "Japan", code: "JP", region: "North Asia",
+    hc: { LCS: 115, MM: 95, Agency: 50 },
+    rampMonths: 4.8, rampDelta: -0.3,
+    quotaAttain: 95,
+    certRate: 86, certDelta: 4,
+    pitchRate: 76,
+    adoptionRate: 62, adoptionDelta: 5,
+    scaledSpendRate: 48,
+    revPerSellerM: 2.35, prodDeltaPct: 6.2,
+    yoyGrowth: 14, enablementHrs: 34,
+    oppScore: 84, strategicPriority: 88,
+    prescription: "Deploy executive C-suite ROI storytelling workshops for LCS account directors to convert high pitch rates into multi-quarter scaled AI budgets."
+  },
+  {
+    market: "Korea", code: "KR", region: "North Asia",
+    hc: { LCS: 80, MM: 70, Agency: 40 },
+    rampMonths: 4.6, rampDelta: -0.4,
+    quotaAttain: 96,
+    certRate: 88, certDelta: 5,
+    pitchRate: 79,
+    adoptionRate: 65, adoptionDelta: 6,
+    scaledSpendRate: 51,
+    revPerSellerM: 2.28, prodDeltaPct: 7.4,
+    yoyGrowth: 16, enablementHrs: 36,
+    oppScore: 78, strategicPriority: 85,
+    prescription: "Codify Korea's high-velocity agency co-selling playbook into repeatable templates for Southeast Asia agency teams."
+  },
+  {
+    market: "ANZ", code: "ANZ", region: "ANZ",
+    hc: { LCS: 75, MM: 65, Agency: 35 },
+    rampMonths: 4.5, rampDelta: -0.2,
+    quotaAttain: 94,
+    certRate: 85, certDelta: 3,
+    pitchRate: 74,
+    adoptionRate: 60, adoptionDelta: 4,
+    scaledSpendRate: 46,
+    revPerSellerM: 2.18, prodDeltaPct: 4.8,
+    yoyGrowth: 11, enablementHrs: 31,
+    oppScore: 68, strategicPriority: 74,
+    prescription: "Maintain self-serve certification cadence; redeploy 1.0 FTE field enablement capacity toward high-growth SEA/India pods."
+  },
+  {
+    market: "Singapore", code: "SG", region: "SEA",
+    hc: { LCS: 55, MM: 45, Agency: 25 },
+    rampMonths: 4.4, rampDelta: -0.3,
+    quotaAttain: 97,
+    certRate: 89, certDelta: 4,
+    pitchRate: 80,
+    adoptionRate: 66, adoptionDelta: 5,
+    scaledSpendRate: 53,
+    revPerSellerM: 2.45, prodDeltaPct: 6.9,
+    yoyGrowth: 15, enablementHrs: 35,
+    oppScore: 64, strategicPriority: 82,
+    prescription: "Use Singapore regional hub teams as alpha testbed for Q3 AI measurement & incrementality certification labs."
+  },
+  {
+    market: "India", code: "IN", region: "India",
+    hc: { LCS: 95, MM: 130, Agency: 65 },
+    rampMonths: 6.2, rampDelta: -0.2,
+    quotaAttain: 88,
+    certRate: 68, certDelta: 6,
+    pitchRate: 54,
+    adoptionRate: 38, adoptionDelta: 4,
+    scaledSpendRate: 25,
+    revPerSellerM: 1.32, prodDeltaPct: 5.1,
+    yoyGrowth: 24, enablementHrs: 24,
+    oppScore: 95, strategicPriority: 96,
+    prescription: "Address the 16pp Pitch-to-Adoption drop via technical solutions-engineer deal pods on top 150 Mid-Market & LCS accounts."
+  },
+  {
+    market: "Indonesia", code: "ID", region: "SEA",
+    hc: { LCS: 40, MM: 65, Agency: 35 },
+    rampMonths: 6.5, rampDelta: 0.1,
+    quotaAttain: 84,
+    certRate: 61, certDelta: 3,
+    pitchRate: 46,
+    adoptionRate: 31, adoptionDelta: 2,
+    scaledSpendRate: 19,
+    revPerSellerM: 1.18, prodDeltaPct: 2.4,
+    yoyGrowth: 21, enablementHrs: 20,
+    oppScore: 86, strategicPriority: 90,
+    prescription: "Close the 15pp Certified-to-Pitch gap through mandatory bi-weekly manager deal-inspection clinics and localized Bahasa pitch decks."
+  },
+  {
+    market: "Thailand", code: "TH", region: "SEA",
+    hc: { LCS: 25, MM: 40, Agency: 20 },
+    rampMonths: 5.8, rampDelta: -0.2,
+    quotaAttain: 89,
+    certRate: 72, certDelta: 5,
+    pitchRate: 58,
+    adoptionRate: 42, adoptionDelta: 4,
+    scaledSpendRate: 29,
+    revPerSellerM: 1.44, prodDeltaPct: 4.5,
+    yoyGrowth: 17, enablementHrs: 26,
+    oppScore: 62, strategicPriority: 72,
+    prescription: "Focus agency partner enablement on automated campaign bidding templates to accelerate Mid-Market adoption."
+  },
+  {
+    market: "Vietnam", code: "VN", region: "SEA",
+    hc: { LCS: 18, MM: 35, Agency: 17 },
+    rampMonths: 6.6, rampDelta: 0.2,
+    quotaAttain: 83,
+    certRate: 60, certDelta: 2,
+    pitchRate: 44,
+    adoptionRate: 29, adoptionDelta: 2,
+    scaledSpendRate: 17,
+    revPerSellerM: 1.08, prodDeltaPct: 1.9,
+    yoyGrowth: 22, enablementHrs: 19,
+    oppScore: 71, strategicPriority: 80,
+    prescription: "Deploy modular 30-day new-hire onboarding sprints to cut 6.6-month ramp time by 1.2 months."
+  },
+  {
+    market: "Philippines", code: "PH", region: "SEA",
+    hc: { LCS: 20, MM: 32, Agency: 18 },
+    rampMonths: 6.1, rampDelta: -0.1,
+    quotaAttain: 86,
+    certRate: 65, certDelta: 4,
+    pitchRate: 50,
+    adoptionRate: 34, adoptionDelta: 3,
+    scaledSpendRate: 22,
+    revPerSellerM: 1.22, prodDeltaPct: 3.3,
+    yoyGrowth: 18, enablementHrs: 22,
+    oppScore: 58, strategicPriority: 68,
+    prescription: "Pair Agency account managers with regional measurement specialists to lift post-pitch conversion."
+  },
+  {
+    market: "Malaysia", code: "MY", region: "SEA",
+    hc: { LCS: 22, MM: 33, Agency: 15 },
+    rampMonths: 5.5, rampDelta: -0.3,
+    quotaAttain: 90,
+    certRate: 75, certDelta: 5,
+    pitchRate: 62,
+    adoptionRate: 46, adoptionDelta: 4,
+    scaledSpendRate: 33,
+    revPerSellerM: 1.56, prodDeltaPct: 4.9,
+    yoyGrowth: 15, enablementHrs: 27,
+    oppScore: 55, strategicPriority: 66,
+    prescription: "Scale cross-border Singapore-Malaysia agency playbooks to push customer adoption past 50%."
+  }
+];
+
+// Segment multipliers to simulate realistic segment dynamics when filtering
+const SEGMENT_MODIFIERS = {
+  ALL:    { prod: 1.00, ramp: 0.0, cert: 0, pitch: 0, adopt: 0, scale: 0, quota: 0 },
+  LCS:    { prod: 1.38, ramp: 0.6, cert: 4, pitch: 5, adopt: 4, scale: 5, quota: 2 },
+  MM:     { prod: 0.84, ramp: -0.3, cert: -2, pitch: -3, adopt: -3, scale: -4, quota: -1 },
+  Agency: { prod: 0.76, ramp: -0.4, cert: -4, pitch: -4, adopt: -5, scale: -5, quota: -2 }
+};
+
+const ROB_RITUALS = [
+  {
+    id: "weekly-pipe", name: "Weekly Pipeline & Forecast Hygiene", cadence: "Weekly (Mon)", color: "#1A73E8",
+    months: [1,1,1,1,1,1,1,1,1,1,1,1],
+    owner: "APAC GTM Ops & Regional Sales Ops Leads",
+    sla: "T-24h CRM opportunity stage & AI-solution tag lock (Sunday 18:00 SGT)",
+    inputs: "CRM open pipeline, AI-solution pitch tags, stalled stage-3 deals >21 days",
+    outputs: "Market-level pitch velocity tracker & deal-clinic target list",
+    decision: "Assign technical solutions specialists to top 10 stalled enterprise deals per sub-region.",
+    escalation: "Any market with AI pitch rate dropping >5pp WoW triggers mandatory manager deal inspection."
+  },
+  {
+    id: "monthly-council", name: "Monthly APAC Enablement Council", cadence: "Monthly (1st Thu)", color: "#1A73E8",
+    months: [1,1,1,1,1,1,1,1,1,1,1,1],
+    owner: "Strategy & Ops Manager, Sales Enablement (APAC)",
+    sla: "T-48h LMS + CRM snapshot freeze; T-24h pre-read memo published",
+    inputs: "Certification completion by segment, ramp cohort progress, RAG initiative tracker",
+    outputs: "Monthly Enablement Scorecard, blocker resolution log, content retirement list",
+    decision: "Approve curriculum updates, reallocate facilitator capacity, and unblock Red/Amber initiatives.",
+    escalation: "Any market >10pp below quarterly certification target requires a 15-min corrective deep-dive."
+  },
+  {
+    id: "qbr", name: "Quarterly Business Reviews (APAC QBRs)", cadence: "Quarterly (M3, M6, M9, M12)", color: "#34A853",
+    months: [0,0,1,0,0,1,0,0,1,0,0,1],
+    owner: "VP APAC GTM & Director of APAC GTM Ops",
+    sla: "T-72h country data lock; T-48h standardized QBR narrative deck freeze",
+    inputs: "Quota attainment vs. certification correlation, revenue-at-risk funnel, new-hire ramp curves",
+    outputs: "Next-quarter enablement OKRs, market investment tier shifts (Invest/Fix/Sustain)",
+    decision: "Re-weight regional enablement headcount and budget across North Asia, India, SEA, and ANZ.",
+    escalation: "Two consecutive quarters in 'Fix' quadrant triggers structural onboarding redesign."
+  },
+  {
+    id: "hc-plan", name: "Semi-Annual Headcount & Capacity Planning", cadence: "H1 (Apr) & H2 (Oct)", color: "#FBBC05",
+    months: [0,0,0,1,0,0,0,0,0,1,0,0],
+    owner: "APAC GTM Ops, Finance & HR Business Partners",
+    sla: "T-5d hiring requisition & attrition baseline sign-off",
+    inputs: "Scenario Planner capacity model, sub-regional attrition rates, span-of-control ratios",
+    outputs: "Approved H1/H2 hiring wave schedule & onboarding cohort calendar",
+    decision: "Gate hiring waves so new hires never exceed 15% of active sellers per manager pod.",
+    escalation: "Hiring requests exceeding 15% span-of-control threshold require dedicated interim onboarding leads."
+  },
+  {
+    id: "talent-rev", name: "Half-Year Seller & Manager Talent Review", cadence: "Mid-Year (Jun) & Year-End (Dec)", color: "#FBBC05",
+    months: [0,0,0,0,0,1,0,0,0,0,0,1],
+    owner: "Regional Sales Directors & Enablement Lead",
+    sla: "T-1w manager coaching rubric & ramp-cohort attainment calibration",
+    inputs: "6-month new-hire ramp attainment, manager coaching frequency, top-performer playbooks",
+    outputs: "Manager coaching enablement plan & high-potential seller promotion readiness",
+    decision: "Mandate front-line manager coaching certification for pods in bottom quartile of ramp speed.",
+    escalation: "Managers with >30% of new hires missing 6-month ramp gate enter structured coaching support."
+  },
+  {
+    id: "annual-okr", name: "Annual GTM Planning, OKRs & SKO Blueprint", cadence: "Annual (Nov–Jan)", color: "#FBBC05",
+    months: [1,0,0,0,0,0,0,0,0,0,1,1],
+    owner: "APAC GTM Leadership & Strategy/Ops Lead",
+    sla: "Nov 15 baseline lock; Dec 10 OKR cascade; Jan 20 APAC Sales Kickoff (SKO)",
+    inputs: "Full-year productivity yield, product launch roadmap, multi-market prioritization matrix",
+    outputs: "FY APAC Enablement Charter, country OKRs, and Q1 SKO curriculum",
+    decision: "Lock annual enablement opex, certification mandates, and launch readiness SLAs.",
+    escalation: "Unfunded product launches without T-30d enablement sign-off deferred to next release window."
+  }
+];
+
+const INITIATIVES = [
+  { name: "AI Ads Solutions Certification Sprint (Wave 2)", scope: "India, Indonesia, Vietnam", owner: "SEA & India Enablement Lead", rag: "Red", impact: 9.4, effort: "High", dep: "Product Marketing localized case studies", milestone: "Jun 15 — 80% cert gate" },
+  { name: "Cross-Functional Product Launch Readiness SLA", scope: "All APAC (10 Markets)", owner: "APAC GTM Ops Strategy Lead", rag: "Red", impact: 9.1, effort: "Medium", dep: "Global Product Ops T-30d asset freeze", milestone: "May 30 — Charter sign-off" },
+  { name: "Agency Co-Selling & Automated Bidding Playbook", scope: "SEA, Korea, Japan", owner: "APAC Agency Enablement Lead", rag: "Amber", impact: 8.6, effort: "Medium", dep: "Agency Partner Portal LMS integration", milestone: "Jun 28 — Pilot in SG/KR" },
+  { name: "30-Day Modular New-Hire Onboarding Redesign", scope: "India, SEA Emerging", owner: "Onboarding Program Lead", rag: "Amber", impact: 8.4, effort: "High", dep: "Sales Manager certification on coaching rubric", milestone: "Jul 10 — Cohort 1 launch" },
+  { name: "Front-Line Manager Deal-Inspection Cadence", scope: "Indonesia, Philippines, Thailand", owner: "Sub-Regional Sales Ops", rag: "Green", impact: 8.0, effort: "Low", dep: "CRM deal-health dashboard rollout", milestone: "May 20 — 100% manager adoption" },
+  { name: "Executive C-Suite ROI & Incrementality Lab", scope: "Japan, Korea, ANZ, SG", owner: "North Asia & ANZ Enablement", rag: "Green", impact: 7.8, effort: "Medium", dep: "Measurement & Analytics Specialists", milestone: "Jun 12 — 40 LCS pods trained" },
+  { name: "Unified CRM-LMS Enablement Telemetry Pipeline", scope: "All APAC (10 Markets)", owner: "GTM BI & Analytics Lead", rag: "Green", impact: 8.8, effort: "Medium", dep: "Data Engineering warehouse permissions", milestone: "May 25 — Automated QBR feed" },
+  { name: "H2 Regional Sales Kickoff (SKO) Curriculum", scope: "All APAC (10 Markets)", owner: "Strategy & Ops Manager", rag: "Green", impact: 7.5, effort: "High", dep: "H2 Product Roadmap confirmation", milestone: "Jul 18 — Agenda & tracks locked" }
+];
+
+// ============================================================================
+// STATE & HELPERS
+// ============================================================================
+let currentSegment = "ALL";
+let selectedFunnelMarket = "India";
+let selectedRobId = "qbr";
+let charts = {};
+
+function getSegmentedData() {
+  const mod = SEGMENT_MODIFIERS[currentSegment];
+  return ENABLEMENT_DATA.map(d => {
+    const hc = currentSegment === "ALL"
+      ? (d.hc.LCS + d.hc.MM + d.hc.Agency)
+      : d.hc[currentSegment];
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const cert = clamp(d.certRate + mod.cert, 35, 98);
+    const pitch = clamp(Math.min(cert - 4, d.pitchRate + mod.pitch), 25, 95);
+    const adopt = clamp(Math.min(pitch - 5, d.adoptionRate + mod.adopt), 15, 90);
+    const scale = clamp(Math.min(adopt - 5, d.scaledSpendRate + mod.scale), 10, 85);
+    const revPerSeller = +(d.revPerSellerM * mod.prod).toFixed(2);
+    const ramp = +(Math.max(3.0, d.rampMonths + mod.ramp)).toFixed(1);
+    const quota = clamp(d.quotaAttain + mod.quota, 70, 105);
+    const totalRevM = +(hc * revPerSeller).toFixed(1);
+    const gapIndex = Math.round(100 - (cert * 0.45 + adopt * 0.55));
+    return {
+      ...d,
+      activeHc: hc,
+      activeCert: cert,
+      activePitch: pitch,
+      activeAdopt: adopt,
+      activeScale: scale,
+      activeRevPerSeller: revPerSeller,
+      activeRamp: ramp,
+      activeQuota: quota,
+      totalRevM,
+      gapIndex
+    };
+  });
+}
+
+function destroyChart(key) {
+  if (charts[key]) {
+    charts[key].destroy();
+    delete charts[key];
+  }
+}
+
+// ============================================================================
+// MODULE 1: EXECUTIVE SUMMARY
+// ============================================================================
+function renderExecSummary() {
+  const rows = getSegmentedData();
+  const totalHc = rows.reduce((s, r) => s + r.activeHc, 0);
+  const totalRev = rows.reduce((s, r) => s + r.totalRevM, 0);
+  const avgProd = totalRev / totalHc;
+  const avgRamp = rows.reduce((s, r) => s + r.activeRamp * r.activeHc, 0) / totalHc;
+  const avgCert = rows.reduce((s, r) => s + r.activeCert * r.activeHc, 0) / totalHc;
+  const avgAdopt = rows.reduce((s, r) => s + r.activeAdopt * r.activeHc, 0) / totalHc;
+
+  // Dynamic Executive Scan Callouts
+  const topMarket = [...rows].sort((a, b) => b.activeQuota - a.activeQuota)[0];
+  const lowMarket = [...rows].sort((a, b) => a.activeAdopt - b.activeAdopt)[0];
+  document.getElementById("exec-win-bleed").innerHTML =
+    `<strong>${topMarket.market}</strong> leads at <strong>${topMarket.activeQuota}%</strong> quota attainment (${topMarket.activeCert}% AI cert), while <strong>${lowMarket.market}</strong> trails at <strong>${lowMarket.activeAdopt}%</strong> customer adoption despite ${lowMarket.yoyGrowth}% market growth.`;
+  document.getElementById("exec-bottleneck").innerHTML =
+    `<strong>Certified &rarr; Active Pitch drop-off (-${Math.round(avgCert - avgPitch(rows))}pp regional avg)</strong> in emerging SEA &amp; India—sellers pass LMS modules but stall without live deal coaching.`;
+
+  document.getElementById("active-seg-badge").textContent =
+    `Scope: ${currentSegment === "ALL" ? "All Segments" : currentSegment} (${totalHc.toLocaleString()} Sellers)`;
+
+  // 4 KPI Tiles
+  const kpis = [
+    {
+      label: "Productivity / Seller",
+      val: `$${avgProd.toFixed(2)}M`,
+      delta: "+5.2% QoQ",
+      positive: true,
+      sub: `$${totalRev.toFixed(0)}M annualized run-rate`,
+      pct: Math.min(100, Math.round((avgProd / 2.6) * 100)),
+      color: "#1A73E8"
+    },
+    {
+      label: "Avg New-Hire Ramp",
+      val: `${avgRamp.toFixed(1)} mo`,
+      delta: "-0.3 mo QoQ",
+      positive: true,
+      sub: "Target: ≤ 4.8 mo regional benchmark",
+      pct: Math.min(100, Math.round((4.8 / avgRamp) * 85)),
+      color: "#34A853"
+    },
+    {
+      label: "AI Certification Coverage",
+      val: `${avgCert.toFixed(1)}%`,
+      delta: "+4.4 pp QoQ",
+      positive: true,
+      sub: `${Math.round(totalHc * avgCert / 100).toLocaleString()} of ${totalHc.toLocaleString()} sellers certified`,
+      pct: Math.round(avgCert),
+      color: "#FBBC05"
+    },
+    {
+      label: "Customer AI Adoption",
+      val: `${avgAdopt.toFixed(1)}%`,
+      delta: "+3.9 pp QoQ",
+      positive: true,
+      sub: "Lagging commercial conversion outcome",
+      pct: Math.round(avgAdopt),
+      color: "#EA4335"
+    }
+  ];
+
+  document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
+    <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex items-center justify-between">
+      <div>
+        <div class="text-xs font-semibold text-gray-500">${k.label}</div>
+        <div class="text-2xl font-bold text-gray-900 font-mono-num mt-1">${k.val}</div>
+        <div class="flex items-center gap-1.5 mt-1">
+          <span class="px-1.5 py-0.5 text-[11px] font-semibold rounded bg-emerald-50 text-emerald-700">${k.delta}</span>
+          <span class="text-[11px] text-gray-400 truncate max-w-[155px]">${k.sub}</span>
+        </div>
+      </div>
+      <div class="relative w-12 h-12 flex items-center justify-center shrink-0">
+        <svg class="w-12 h-12 -rotate-90" viewBox="0 0 36 36">
+          <circle cx="18" cy="18" r="14" fill="none" stroke="#F1F3F4" stroke-width="3.5"></circle>
+          <circle cx="18" cy="18" r="14" fill="none" stroke="${k.color}" stroke-width="3.5"
+            stroke-dasharray="${(k.pct * 0.88).toFixed(1)} 100" stroke-linecap="round"></circle>
+        </svg>
+        <span class="absolute text-[10px] font-bold font-mono-num text-gray-700">${k.pct}%</span>
+      </div>
+    </div>
+  `).join("");
+
+  // Sub-Region Roll-up Cards
+  const regions = ["North Asia", "ANZ", "India", "SEA"];
+  document.getElementById("subregion-cards").innerHTML = regions.map(reg => {
+    const sub = rows.filter(r => r.region === reg);
+    const sHc = sub.reduce((s, r) => s + r.activeHc, 0);
+    const sRev = sub.reduce((s, r) => s + r.totalRevM, 0);
+    const sQuota = Math.round(sub.reduce((s, r) => s + r.activeQuota * r.activeHc, 0) / sHc);
+    const sAdopt = Math.round(sub.reduce((s, r) => s + r.activeAdopt * r.activeHc, 0) / sHc);
+    const badgeColor = sQuota >= 93 ? "text-emerald-700 bg-emerald-50" : "text-amber-800 bg-amber-50";
+    return `
+      <div class="border border-gray-200 rounded-lg p-3 bg-gray-50/50">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-gray-900">${reg}</span>
+          <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded font-mono-num ${badgeColor}">${sQuota}% Quota</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1 mt-2.5 pt-2 border-t border-gray-200/70 text-[11px]">
+          <div><span class="text-gray-400 block">Sellers</span><span class="font-bold font-mono-num text-gray-800">${sHc}</span></div>
+          <div><span class="text-gray-400 block">Run-Rate</span><span class="font-bold font-mono-num text-gray-800">$${sRev.toFixed(0)}M</span></div>
+          <div><span class="text-gray-400 block">AI Adopt</span><span class="font-bold font-mono-num text-gray-800">${sAdopt}%</span></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  // QBR 3-Bullet Verdict Narrative
+  const seaRows = rows.filter(r => r.region === "SEA" && r.market !== "Singapore");
+  const seaCert = Math.round(seaRows.reduce((s, r) => s + r.activeCert * r.activeHc, 0) / seaRows.reduce((s, r) => s + r.activeHc, 0));
+  document.getElementById("qbr-narrative").innerHTML = `
+    <li class="p-2.5 rounded-lg bg-emerald-50/60 border border-emerald-200/80">
+      <strong class="text-emerald-900">1. Core Hub Outperformance:</strong> North Asia (JP/KR) and Singapore sustain <strong>95%+ quota attainment</strong> and <strong>$${(rows.filter(r=>["JP","KR","SG"].includes(r.code)).reduce((s,r)=>s+r.totalRevM,0)/rows.filter(r=>["JP","KR","SG"].includes(r.code)).reduce((s,r)=>s+r.activeHc,0)).toFixed(2)}M/seller</strong>, validating the executive ROI lab model.
+    </li>
+    <li class="p-2.5 rounded-lg bg-amber-50/60 border border-amber-200/80">
+      <strong class="text-amber-900">2. Emerging Market Conversion Drag:</strong> Emerging SEA (${seaCert}% cert) and India (68% cert) experience a <strong>14–16pp drop</strong> between certification and active customer pitching due to longer ramp times (${avgRamp.toFixed(1)} mo regional avg).
+    </li>
+    <li class="p-2.5 rounded-lg bg-blue-50/60 border border-blue-200/80">
+      <strong class="text-blue-900">3. Immediate Q3 Action:</strong> Shift from passive LMS completion tracking to mandatory <strong>manager-led deal clinics</strong> in India and Indonesia, targeting +10pp certification uplift (~$${(totalRev * 0.045).toFixed(1)}M annualized yield).
+    </li>
+  `;
+
+  // Segment Mix Bar
+  const lcsTot = ENABLEMENT_DATA.reduce((s, r) => s + r.hc.LCS, 0);
+  const mmTot = ENABLEMENT_DATA.reduce((s, r) => s + r.hc.MM, 0);
+  const agTot = ENABLEMENT_DATA.reduce((s, r) => s + r.hc.Agency, 0);
+  const grand = lcsTot + mmTot + agTot;
+  const pLcs = Math.round(lcsTot / grand * 100);
+  const pMm = Math.round(mmTot / grand * 100);
+  const pAg = 100 - pLcs - pMm;
+  document.getElementById("seg-mix-bar").innerHTML = `
+    <div style="width:${pLcs}%" class="bg-[#1A73E8]" title="LCS"></div>
+    <div style="width:${pMm}%" class="bg-[#34A853]" title="Mid-Market"></div>
+    <div style="width:${pAg}%" class="bg-[#FBBC05]" title="Agency"></div>
+  `;
+  document.getElementById("seg-mix-legend").innerHTML = `
+    <span class="text-[#1A73E8]">LCS: ${lcsTot} (${pLcs}%)</span>
+    <span class="text-[#137333]">Mid-Market: ${mmTot} (${pMm}%)</span>
+    <span class="text-amber-700">Agency: ${agTot} (${pAg}%)</span>
+  `;
+
+  // Chart
+  destroyChart("exec");
+  const ctx = document.getElementById("execChart").getContext("2d");
+  charts.exec = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: rows.map(r => r.code),
+      datasets: [
+        {
+          label: "Productivity ($M / Seller)",
+          data: rows.map(r => r.activeRevPerSeller),
+          backgroundColor: "#4285F4",
+          borderRadius: 4,
+          yAxisID: "y"
+        },
+        {
+          label: "Quota Attainment (%)",
+          data: rows.map(r => r.activeQuota),
+          type: "line",
+          borderColor: "#34A853",
+          backgroundColor: "#34A853",
+          borderWidth: 2.5,
+          pointRadius: 4,
+          tension: 0.25,
+          yAxisID: "y1"
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: "top", labels: { boxWidth: 12, font: { size: 11 } } } },
+      scales: {
+        y: { position: "left", title: { display: true, text: "$M / Seller", font: { size: 10 } }, grid: { color: "#F1F3F4" } },
+        y1: { position: "right", min: 70, max: 105, title: { display: true, text: "Quota %", font: { size: 10 } }, grid: { drawOnChartArea: false } }
+      }
+    }
+  });
+}
+
+function avgPitch(rows) {
+  const totalHc = rows.reduce((s, r) => s + r.activeHc, 0);
+  return rows.reduce((s, r) => s + r.activePitch * r.activeHc, 0) / totalHc;
+}
+
+// ============================================================================
+// MODULE 2: ENABLEMENT IMPACT FUNNEL
+// ============================================================================
+function initFunnelSelector() {
+  const sel = document.getElementById("funnel-market-select");
+  sel.innerHTML = ENABLEMENT_DATA.map(d => `<option value="${d.market}" ${d.market === selectedFunnelMarket ? "selected" : ""}>${d.market} (${d.region})</option>`).join("");
+  sel.addEventListener("change", e => {
+    selectedFunnelMarket = e.target.value;
+    renderFunnel();
+  });
+}
+
+function renderFunnel() {
+  const rows = getSegmentedData();
+  const m = rows.find(r => r.market === selectedFunnelMarket) || rows[0];
+
+  const stages = [
+    { name: "1. Eligible Sellers", pct: 100, type: "Leading", color: "#4285F4", desc: `${m.activeHc} active sellers` },
+    { name: "2. AI Certified", pct: m.activeCert, type: "Leading", color: "#4285F4", desc: "Passed AI ads accreditation" },
+    { name: "3. Active Pitching", pct: m.activePitch, type: "Leading", color: "#4285F4", desc: "Pitched AI in ≥3 deals/qtr" },
+    { name: "4. Account Adopted", pct: m.activeAdopt, type: "Lagging", color: "#34A853", desc: "Client live on AI solution" },
+    { name: "5. Scaled Spend", pct: m.activeScale, type: "Lagging", color: "#34A853", desc: ">25% account budget in AI" }
+  ];
+
+  // Find biggest stage-to-stage drop
+  let maxDrop = 0;
+  let leakPair = "";
+  let leakIdx = 0;
+  for (let i = 0; i < stages.length - 1; i++) {
+    const drop = stages[i].pct - stages[i + 1].pct;
+    if (drop > maxDrop) {
+      maxDrop = drop;
+      leakPair = `${stages[i].name.replace(/^\d+\.\s*/, "")} → ${stages[i + 1].name.replace(/^\d+\.\s*/, "")}`;
+      leakIdx = i;
+    }
+  }
+
+  // Quarterly revenue at risk from closing 50% of bottleneck gap
+  const quarterlyRev = m.totalRevM / 4;
+  const revAtRiskQtr = +(quarterlyRev * (maxDrop * 0.5 / 100) * 0.65).toFixed(2);
+
+  document.getElementById("funnel-leak-stage").textContent = `${leakPair} (-${maxDrop} pp)`;
+  document.getElementById("funnel-leak-detail").textContent = `Largest conversion drop across ${m.market}'s enablement value chain`;
+  document.getElementById("funnel-rev-risk").textContent = `$${revAtRiskQtr.toFixed(2)}M / Quarter`;
+  document.getElementById("funnel-prescription").textContent = m.prescription;
+
+  document.getElementById("funnel-stepper").innerHTML = stages.map((st, idx) => {
+    const dropFromPrev = idx > 0 ? stages[idx - 1].pct - st.pct : null;
+    const isWorst = idx === leakIdx + 1;
+    return `
+      <div class="border ${isWorst ? "border-red-300 bg-red-50/40" : "border-gray-200 bg-gray-50/50"} rounded-lg p-3 relative">
+        <div class="flex items-center justify-between text-[10px] font-bold uppercase">
+          <span style="color:${st.color}">${st.type}</span>
+          ${dropFromPrev !== null ? `<span class="px-1.5 py-0.5 rounded font-mono-num ${isWorst ? "bg-red-100 text-red-800" : "bg-gray-200 text-gray-700"}">-${dropFromPrev}pp</span>` : `<span class="text-gray-400">Base</span>`}
+        </div>
+        <div class="text-xs font-bold text-gray-900 mt-1">${st.name}</div>
+        <div class="text-xl font-bold font-mono-num text-gray-900 mt-0.5">${st.pct}%</div>
+        <div class="text-[11px] text-gray-500 mt-0.5">${st.desc}</div>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("funnel-so-what").textContent =
+    `So what: In ${m.market}, fixing the ${leakPair} bottleneck (-${maxDrop}pp) recovers ~$${revAtRiskQtr.toFixed(2)}M per quarter in incremental AI-solution revenue without adding headcount.`;
+
+  // APAC Benchmark comparison
+  const totalHc = rows.reduce((s, r) => s + r.activeHc, 0);
+  const bench = [
+    100,
+    Math.round(rows.reduce((s, r) => s + r.activeCert * r.activeHc, 0) / totalHc),
+    Math.round(rows.reduce((s, r) => s + r.activePitch * r.activeHc, 0) / totalHc),
+    Math.round(rows.reduce((s, r) => s + r.activeAdopt * r.activeHc, 0) / totalHc),
+    Math.round(rows.reduce((s, r) => s + r.activeScale * r.activeHc, 0) / totalHc)
+  ];
+
+  destroyChart("funnel");
+  const ctx = document.getElementById("funnelChart").getContext("2d");
+  charts.funnel = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: stages.map(s => s.name),
+      datasets: [
+        {
+          label: `${m.market} Conversion (%)`,
+          data: stages.map(s => s.pct),
+          backgroundColor: stages.map(s => s.color),
+          borderRadius: 5
+        },
+        {
+          label: "APAC Weighted Benchmark (%)",
+          data: bench,
+          backgroundColor: "#DADCE0",
+          borderRadius: 5
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: "top", labels: { boxWidth: 12, font: { size: 11 } } } },
+      scales: {
+        y: { min: 0, max: 105, title: { display: true, text: "% of Eligible Sellers", font: { size: 10 } }, grid: { color: "#F1F3F4" } }
+      }
+    }
+  });
+}
+
+// ============================================================================
+// MODULE 3: MARKET PRIORITISATION MATRIX
+// ============================================================================
+function renderMatrix() {
+  const wOpp = +document.getElementById("w-opp").value;
+  const wGap = +document.getElementById("w-gap").value;
+  const wStr = +document.getElementById("w-str").value;
+  const wSum = wOpp + wGap + wStr || 1;
+
+  document.getElementById("w-opp-val").textContent = `${Math.round(wOpp / wSum * 100)}%`;
+  document.getElementById("w-gap-val").textContent = `${Math.round(wGap / wSum * 100)}%`;
+  document.getElementById("w-str-val").textContent = `${Math.round(wStr / wSum * 100)}%`;
+
+  const rows = getSegmentedData().map(r => {
+    const score = +((r.oppScore * wOpp + r.gapIndex * wGap + r.strategicPriority * wStr) / wSum).toFixed(1);
+    let quadrant = "Monitor";
+    let qBadge = "bg-gray-100 text-gray-700";
+    let qColor = "#9AA0A6";
+    if (r.oppScore >= 75 && r.gapIndex >= 35) {
+      quadrant = "Invest"; qBadge = "bg-blue-50 text-blue-700 border border-blue-200"; qColor = "#1A73E8";
+    } else if (r.oppScore < 75 && r.gapIndex >= 35) {
+      quadrant = "Fix"; qBadge = "bg-red-50 text-red-700 border border-red-200"; qColor = "#EA4335";
+    } else if (r.oppScore >= 75 && r.gapIndex < 35) {
+      quadrant = "Sustain"; qBadge = "bg-emerald-50 text-emerald-700 border border-emerald-200"; qColor = "#34A853";
+    }
+    return { ...r, score, quadrant, qBadge, qColor };
+  }).sort((a, b) => b.score - a.score);
+
+  document.getElementById("matrix-table-body").innerHTML = rows.map((r, i) => `
+    <tr class="hover:bg-gray-50">
+      <td class="py-2 font-semibold text-gray-900">
+        <span class="text-gray-400 font-mono-num mr-1">#${i + 1}</span>${r.market}
+      </td>
+      <td class="py-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${r.qBadge}">${r.quadrant}</span></td>
+      <td class="py-2 text-right font-mono-num text-gray-700">${r.activeHc}</td>
+      <td class="py-2 text-right font-mono-num font-bold text-gray-900">${r.score}</td>
+    </tr>
+  `).join("");
+
+  destroyChart("matrix");
+  const ctx = document.getElementById("matrixChart").getContext("2d");
+
+  const quadrantPlugin = {
+    id: "quadrantLabels",
+    afterDatasetsDraw(chart) {
+      const { ctx, chartArea: { left, right, top, bottom }, scales: { x, y } } = chart;
+      const midX = x.getPixelForValue(75);
+      const midY = y.getPixelForValue(35);
+      ctx.save();
+      ctx.strokeStyle = "#DADCE0";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(midX, top); ctx.lineTo(midX, bottom); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(left, midY); ctx.lineTo(right, midY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.font = "bold 10px Inter, sans-serif";
+      ctx.fillStyle = "#5F6368";
+      ctx.fillText("FIX (Enablement Gap)", left + 8, top + 14);
+      ctx.fillStyle = "#1A73E8";
+      ctx.fillText("INVEST (High Opp + High Gap)", right - 155, top + 14);
+      ctx.fillStyle = "#80868B";
+      ctx.fillText("MONITOR", left + 8, bottom - 8);
+      ctx.fillStyle = "#137333";
+      ctx.fillText("SUSTAIN (Core Engines)", right - 125, bottom - 8);
+
+      // Direct market labels
+      ctx.font = "600 10px Inter, sans-serif";
+      ctx.fillStyle = "#202124";
+      chart.data.datasets[0].data.forEach(pt => {
+        const px = x.getPixelForValue(pt.x);
+        const py = y.getPixelForValue(pt.y);
+        ctx.fillText(pt.code, px - 8, py - pt.r - 3);
+      });
+      ctx.restore();
+    }
+  };
+
+  charts.matrix = new Chart(ctx, {
+    type: "bubble",
+    data: {
+      datasets: [{
+        label: "APAC Markets",
+        data: rows.map(r => ({
+          x: r.oppScore,
+          y: r.gapIndex,
+          r: Math.max(6, Math.sqrt(r.activeHc) * 1.15),
+          code: r.code,
+          market: r.market,
+          hc: r.activeHc,
+          quadrant: r.quadrant
+        })),
+        backgroundColor: rows.map(r => r.qColor + "B3"),
+        borderColor: rows.map(r => r.qColor),
+        borderWidth: 1.5
+      }]
+    },
+    plugins: [quadrantPlugin],
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: c => `${c.raw.market} [${c.raw.quadrant}]: Opp ${c.raw.x}, Gap ${c.raw.y}, Sellers ${c.raw.hc}`
+          }
+        }
+      },
+      scales: {
+        x: { min: 48, max: 102, title: { display: true, text: "Revenue Opportunity Score (0–100)", font: { size: 11 } }, grid: { color: "#F1F3F4" } },
+        y: { min: 15, max: 60, title: { display: true, text: "Enablement Gap Index (Higher = Wider Gap)", font: { size: 11 } }, grid: { color: "#F1F3F4" } }
+      }
+    }
+  });
+}
+
+// ============================================================================
+// MODULE 4: SCENARIO PLANNER
+// ============================================================================
+function renderScenario() {
+  const rows = getSegmentedData();
+  const baseHc = rows.reduce((s, r) => s + r.activeHc, 0);
+  const baseRev = rows.reduce((s, r) => s + r.totalRevM, 0);
+  const baseRevPerFte = baseRev / baseHc;
+  const baseRamp = rows.reduce((s, r) => s + r.activeRamp * r.activeHc, 0) / baseHc;
+  const baseCert = rows.reduce((s, r) => s + r.activeCert * r.activeHc, 0) / baseHc;
+
+  const rampCut = +document.getElementById("sc-ramp").value;
+  const certLift = +document.getElementById("sc-cert").value;
+  const attrPct = +document.getElementById("sc-attr").value;
+  const newHires = +document.getElementById("sc-hire").value;
+
+  document.getElementById("sc-ramp-val").textContent = `-${rampCut.toFixed(2)} months`;
+  document.getElementById("sc-cert-val").textContent = `+${certLift} pp`;
+  document.getElementById("sc-attr-val").textContent = `${attrPct}%`;
+  document.getElementById("sc-hire-val").textContent = `+${newHires} sellers`;
+
+  // Steady-state baseline (14% attrition replaced evenly)
+  const baseAttrHires = baseHc * 0.14;
+  const baseEffFte = baseHc - (baseAttrHires * (baseRamp / 24));
+  const baselineModelRev = baseEffFte * baseRevPerFte;
+
+  // Scenario calculation with Guardrails
+  const attrHires = baseHc * (attrPct / 100);
+  const totalGrossHires = attrHires + newHires;
+  const hiringWaveRatio = totalGrossHires / baseHc;
+  const congestionDrag = hiringWaveRatio > 0.15 ? 0.4 : 0;
+
+  const effRamp = Math.max(2.5, baseRamp - rampCut + congestionDrag);
+  const endingHc = baseHc + newHires;
+  const scenEffFte = endingHc - (totalGrossHires * (effRamp / 24));
+
+  // Diminishing returns above 90% certification
+  const headroomTo90 = Math.max(0, 90 - baseCert);
+  const below90Lift = Math.min(certLift, headroomTo90);
+  const above90Lift = Math.max(0, certLift - headroomTo90);
+  const effectiveCertLift = below90Lift + above90Lift * 0.5;
+  const yieldMult = 1 + (effectiveCertLift * 0.0045);
+
+  const projRev = scenEffFte * baseRevPerFte * yieldMult;
+  const incRev = projRev - baselineModelRev;
+  const incFte = scenEffFte - baseEffFte;
+
+  // Bridge decomposition
+  const hcRevLift = ((endingHc - (totalGrossHires * (baseRamp / 24))) - baseEffFte) * baseRevPerFte;
+  const rampRevLift = ((scenEffFte - (endingHc - (totalGrossHires * (baseRamp / 24))))) * baseRevPerFte;
+  const certRevLift = incRev - hcRevLift - rampRevLift;
+
+  // Payback period (months)
+  const annualCostM = (newHires * 0.18) + 2.4;
+  const paybackMonths = incRev > 0 ? Math.max(1.5, (annualCostM / incRev) * 12) : 99;
+
+  document.getElementById("sc-out-fte").textContent = `${Math.round(scenEffFte).toLocaleString()} Eff. FTE`;
+  document.getElementById("sc-out-fte-delta").textContent = `${incFte >= 0 ? "+" : ""}${Math.round(incFte)} productive FTE vs. steady-state`;
+  document.getElementById("sc-out-rev").textContent = `${incRev >= 0 ? "+" : ""}$${incRev.toFixed(1)}M`;
+  document.getElementById("sc-out-rev-pct").textContent = `${((incRev / baselineModelRev) * 100).toFixed(1)}% vs. $${baselineModelRev.toFixed(0)}M baseline`;
+  document.getElementById("sc-out-payback").textContent = incRev > 0 ? `${paybackMonths.toFixed(1)} mo` : "N/A";
+
+  // Guardrail Box
+  const gBox = document.getElementById("sc-guardrail-box");
+  if (congestionDrag > 0) {
+    gBox.className = "p-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-xs";
+    gBox.innerHTML = `<strong>Span-of-Control Guardrail Triggered:</strong> Gross hiring wave (${(hiringWaveRatio * 100).toFixed(1)}% of base) exceeds 15% manager coaching capacity, adding <strong>+0.4 mo</strong> onboarding congestion drag.`;
+  } else {
+    gBox.className = "p-3 rounded-lg border border-emerald-200 bg-emerald-50/70 text-emerald-900 text-xs";
+    gBox.innerHTML = `<strong>Within Manager Span-of-Control:</strong> Gross hiring wave (${(hiringWaveRatio * 100).toFixed(1)}% of base) stays under the 15% threshold with zero onboarding congestion penalty.`;
+  }
+
+  // Sensitivity Table (isolated standardized shocks)
+  const sensRows = [
+    {
+      lever: "AI Certification Uplift (+10 pp)",
+      shock: "+10 pp across active sellers",
+      rev: +(baseEffFte * baseRevPerFte * 0.045).toFixed(1),
+      eff: "Highest ROI (Zero headcount cost)"
+    },
+    {
+      lever: "Ramp-Time Compression (-1.0 mo)",
+      shock: "-1.0 mo across annual hiring cohort",
+      rev: +((baseAttrHires * (1.0 / 24)) * baseRevPerFte).toFixed(1),
+      eff: "High (Unlocks immediate Q2/Q3 capacity)"
+    },
+    {
+      lever: "Attrition Reduction (-3 pp)",
+      shock: "14% → 11% annual turnover",
+      rev: +(((baseHc * 0.03) * (baseRamp / 24)) * baseRevPerFte).toFixed(1),
+      eff: "Moderate (Preserves tenured institutional skill)"
+    },
+    {
+      lever: "Incremental Hiring (+50 Sellers)",
+      shock: "+50 gross hires (subject to ramp)",
+      rev: +((50 * (1 - baseRamp / 24)) * baseRevPerFte).toFixed(1),
+      eff: "Capital-Intensive ($9.0M loaded salary opex)"
+    }
+  ].sort((a, b) => b.rev - a.rev);
+
+  document.getElementById("sensitivity-body").innerHTML = sensRows.map(s => `
+    <tr>
+      <td class="py-2 font-semibold text-gray-800">${s.lever}</td>
+      <td class="py-2 text-gray-500">${s.shock}</td>
+      <td class="py-2 text-right font-mono-num font-bold text-[#1A73E8]">+$${s.rev.toFixed(1)}M</td>
+      <td class="py-2 text-right text-[11px] text-gray-600">${s.eff}</td>
+    </tr>
+  `).join("");
+
+  // Bridge Chart
+  destroyChart("scenario");
+  const ctx = document.getElementById("scenarioChart").getContext("2d");
+  charts.scenario = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: ["Baseline Run-Rate", "Net Headcount / Churn", "Ramp Compression", "Certification Yield", "Projected Run-Rate"],
+      datasets: [{
+        label: "Annual Revenue ($M)",
+        data: [
+          +baselineModelRev.toFixed(1),
+          +hcRevLift.toFixed(1),
+          +rampRevLift.toFixed(1),
+          +certRevLift.toFixed(1),
+          +projRev.toFixed(1)
+        ],
+        backgroundColor: ["#9AA0A6", hcRevLift >= 0 ? "#4285F4" : "#EA4335", "#34A853", "#FBBC05", "#1A73E8"],
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { title: { display: true, text: "$M Annualized", font: { size: 10 } }, grid: { color: "#F1F3F4" } }
+      }
+    }
+  });
+}
+
+// ============================================================================
+// MODULE 5: RHYTHM OF BUSINESS CALENDAR
+// ============================================================================
+function renderRobCalendar() {
+  document.getElementById("rob-calendar-body").innerHTML = ROB_RITUALS.map(r => `
+    <tr onclick="selectRob('${r.id}')" class="cursor-pointer transition ${r.id === selectedRobId ? "bg-blue-50/80" : "hover:bg-gray-50"}">
+      <td class="p-2.5 font-semibold text-gray-900">
+        <div>${r.name}</div>
+        <div class="text-[10px] font-normal text-gray-500">${r.cadence}</div>
+      </td>
+      ${r.months.map(active => `
+        <td class="p-2 text-center">
+          ${active
+            ? `<span class="inline-block w-4 h-4 rounded-xs" style="background:${r.color}"></span>`
+            : `<span class="inline-block w-2 h-2 rounded-full bg-gray-200"></span>`}
+        </td>
+      `).join("")}
+    </tr>
+  `).join("");
+
+  const active = ROB_RITUALS.find(r => r.id === selectedRobId) || ROB_RITUALS[0];
+  document.getElementById("rob-charter-panel").innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-200">
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded text-white" style="background:${active.color}">${active.cadence}</span>
+        <h3 class="text-sm font-bold text-gray-900 mt-1">${active.name} &mdash; Operating Charter</h3>
+      </div>
+      <div class="text-xs text-gray-600"><strong>Owner:</strong> ${active.owner}</div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mt-3 text-xs">
+      <div class="bg-white p-3 rounded-lg border border-gray-200">
+        <div class="text-[10px] font-bold uppercase text-gray-400">Pre-Read &amp; Data SLA</div>
+        <p class="text-gray-800 font-medium mt-1">${active.sla}</p>
+      </div>
+      <div class="bg-white p-3 rounded-lg border border-gray-200">
+        <div class="text-[10px] font-bold uppercase text-gray-400">Required Inputs</div>
+        <p class="text-gray-700 mt-1">${active.inputs}</p>
+      </div>
+      <div class="bg-white p-3 rounded-lg border border-gray-200">
+        <div class="text-[10px] font-bold uppercase text-gray-400">Outputs &amp; Decisions Made</div>
+        <p class="text-gray-700 mt-1"><strong>Output:</strong> ${active.outputs}<br/><strong>Decision:</strong> ${active.decision}</p>
+      </div>
+      <div class="bg-red-50/60 p-3 rounded-lg border border-red-200">
+        <div class="text-[10px] font-bold uppercase text-red-700">Escalation Trigger</div>
+        <p class="text-red-900 font-medium mt-1">${active.escalation}</p>
+      </div>
+    </div>
+  `;
+}
+
+window.selectRob = function(id) {
+  selectedRobId = id;
+  renderRobCalendar();
+};
+
+// ============================================================================
+// MODULE 6: INITIATIVE PORTFOLIO
+// ============================================================================
+function renderPortfolio() {
+  const ragFilter = document.getElementById("port-rag-filter").value;
+  const sortBy = document.getElementById("port-sort").value;
+  const ragRank = { Red: 3, Amber: 2, Green: 1 };
+  const effortRank = { Low: 1, Medium: 2, High: 3 };
+
+  let list = INITIATIVES.filter(item => ragFilter === "ALL" || item.rag === ragFilter);
+  list.sort((a, b) => {
+    if (sortBy === "rag") return ragRank[b.rag] - ragRank[a.rag] || b.impact - a.impact;
+    if (sortBy === "effort") return effortRank[a.effort] - effortRank[b.effort];
+    return b.impact - a.impact;
+  });
+
+  const ragBadge = r => {
+    if (r === "Red") return "bg-red-50 text-red-700 border border-red-200";
+    if (r === "Amber") return "bg-amber-50 text-amber-800 border border-amber-200";
+    return "bg-emerald-50 text-emerald-700 border border-emerald-200";
+  };
+
+  document.getElementById("portfolio-body").innerHTML = list.map(it => `
+    <tr class="hover:bg-gray-50">
+      <td class="p-2.5 font-semibold text-gray-900">${it.name}</td>
+      <td class="p-2.5 text-gray-600">${it.scope}</td>
+      <td class="p-2.5 text-gray-700">${it.owner}</td>
+      <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${ragBadge(it.rag)}">${it.rag}</span></td>
+      <td class="p-2.5 font-mono-num font-bold text-gray-900">${it.impact.toFixed(1)}</td>
+      <td class="p-2.5 text-gray-600">${it.effort}</td>
+      <td class="p-2.5 text-gray-600">${it.dep}</td>
+      <td class="p-2.5 font-medium text-gray-800">${it.milestone}</td>
+    </tr>
+  `).join("");
+}
+
+// ============================================================================
+// NAVIGATION & GLOBAL EVENTS
+// ============================================================================
+function refreshAll() {
+  renderExecSummary();
+  renderFunnel();
+  renderMatrix();
+  renderScenario();
+  renderRobCalendar();
+  renderPortfolio();
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const target = btn.dataset.tab;
+    document.querySelectorAll(".module-section").forEach(sec => {
+      sec.classList.toggle("hidden", sec.id !== `tab-${target}`);
+    });
+  });
+});
+
+document.querySelectorAll(".seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentSegment = btn.dataset.seg;
+    refreshAll();
+  });
+});
+
+["w-opp", "w-gap", "w-str"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderMatrix);
+});
+
+["sc-ramp", "sc-cert", "sc-attr", "sc-hire"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderScenario);
+});
+
+document.getElementById("port-rag-filter").addEventListener("change", renderPortfolio);
+document.getElementById("port-sort").addEventListener("change", renderPortfolio);
+
+initFunnelSelector();
+refreshAll();
+</script>
+</body>
+</html>
